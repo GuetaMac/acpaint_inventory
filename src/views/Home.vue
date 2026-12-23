@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { supabase } from "../lib/supabase";
-import { loadAll, loading, loadError } from "../lib/store";
+import { products, loadAll, loading, loadError } from "../lib/store";
 import { toast, showError, confirmAction } from "../lib/alerts";
 import { startTour } from "../lib/tour";
 import Overview from "../components/Overview.vue";
@@ -25,7 +25,7 @@ let tour;
 let alive = true;
 function tutorial() {
   selected.value = null;
-  tour = startTour(tab);
+  tour = startTour(tab, selected, products.value);
 }
 
 async function signOut() {

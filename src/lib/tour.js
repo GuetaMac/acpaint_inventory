@@ -8,13 +8,71 @@ const visible = (name) => () =>
     (el) => el.getClientRects().length,
   );
 
-const step = (tab, name, title, description) => ({
+// extra: modal = buksan ang product, click = pindutin muna bago ituro
+const step = (tab, name, title, description, extra = {}) => ({
   tab,
+  ...extra,
   element: visible(name),
   popover: { title, description },
 });
 
-export function startTour(tab) {
+const inModal = (name, title, description, click) =>
+  step("products", name, title, description, { modal: true, click });
+
+const recordSteps = [
+  inModal(
+    "choose-sale",
+    "Kapag may bumili",
+    "Pindutin ang product, tapos piliin ang May bumili.",
+    "choose-sale",
+  ),
+  inModal(
+    "qty",
+    "Ilan ang binili",
+    "Ilagay ang bilang gamit ang + at −, o ang mga mabilis na button.",
+  ),
+  inModal(
+    "preview",
+    "Tingnan muna",
+    "Makikita ang natira ngayon at magiging natira pagkatapos ng benta.",
+  ),
+  inModal(
+    "save",
+    "I-save ang benta",
+    "Pindutin ito para ma-record. Hindi ito mase-save habang nasa tutorial.",
+  ),
+  inModal(
+    "choose-in",
+    "Kapag may dumating na stock",
+    "Piliin ang May dumating para magdagdag ng stock.",
+    "choose-in",
+  ),
+  inModal("qty", "Ilan ang dumating", "Ilagay kung ilang piraso ang dumating."),
+  inModal(
+    "save",
+    "I-save ang dumating",
+    "Pagkapindot, madadagdag ito sa stock.",
+  ),
+  inModal(
+    "more",
+    "Nagkamali o may nagsauli",
+    "Dito ang pagsauli at pagtama ng bilang.",
+  ),
+];
+
+const noProduct = [
+  step(
+    "products",
+    "add",
+    "Benta at dagdag na stock",
+    "Magdagdag muna ng product. Pindutin ito pagkatapos para mag-record ng May bumili o May dumating.",
+  ),
+];
+
+export function startTour(tab, selected, products) {
+  // mas maganda ang halimbawa kung may stock pa
+  const product = products.find((p) => p.stock > 0) || products[0];
+  let moving = false;
   const steps = [
     step(
       "home",
@@ -40,12 +98,7 @@ export function startTour(tab) {
       "Magdagdag",
       "Pindutin ito kapag may bagong product.",
     ),
-    step(
-      "products",
-      "search",
-      "Mag-record ng benta",
-      "Pindutin ang isang product, piliin ang May bumili o May dumating, ilagay ang bilang, tapos i-save.",
-    ),
+    ...(product ? recordSteps : noProduct),
     step(
       "history",
       "tab-history",
@@ -57,11 +110,20 @@ export function startTour(tab) {
   ];
 
   const go = async (index) => {
-    if (index < 0) return;
+    if (moving || index < 0) return;
     if (index >= steps.length) return tour.destroy();
-    tab.value = steps[index].tab;
+    moving = true;
+    const next = steps[index];
+    tab.value = next.tab;
+    const opening = next.modal && !selected.value;
+    selected.value = next.modal ? product : null;
     await nextTick();
-    tour.moveTo(index);
+    // hintayin matapos ang animation ng form
+    if (opening) await new Promise((done) => setTimeout(done, 350));
+    if (next.click) visible(next.click)()?.click();
+    await nextTick();
+    moving = false;
+    if (tour.isActive()) tour.moveTo(index);
   };
 
   const tour = driver({
@@ -73,6 +135,7 @@ export function startTour(tab) {
     allowKeyboardControl: false,
     disableActiveInteraction: true,
     steps,
+    onDestroyed: () => (selected.value = null),
     onNextClick: () => go(tour.getActiveIndex() + 1),
     onPrevClick: () => go(tour.getActiveIndex() - 1),
   });

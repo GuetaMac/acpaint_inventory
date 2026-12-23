@@ -157,7 +157,10 @@ const profit = computed(
 );
 
 const onKey = (e) => {
-  if (e.key === "Escape" && !document.querySelector(".swal2-container"))
+  if (
+    e.key === "Escape" &&
+    !document.querySelector(".swal2-container, .driver-active")
+  )
     emit("close");
 };
 onMounted(() => window.addEventListener("keydown", onKey));
@@ -231,7 +234,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
           class="space-y-4"
           @submit.prevent="saveStock"
         >
-          <div class="grid grid-cols-2 gap-2 text-center">
+          <div data-tour="preview" class="grid grid-cols-2 gap-2 text-center">
             <p class="rounded-xl bg-slate-100 p-3 text-sm text-slate-500">
               Natira ngayon
               <strong class="block text-3xl tabular-nums text-navy">{{
@@ -253,6 +256,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
             <button
               v-for="(label, key) in main"
               :key="key"
+              :data-tour="'choose-' + key"
               type="button"
               class="rounded-xl border-2 py-4 text-lg font-semibold transition active:scale-95"
               :class="
@@ -267,7 +271,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
             </button>
           </div>
 
-          <div>
+          <div data-tour="qty">
             <label for="qty" class="block font-semibold">{{
               questions[type]
             }}</label>
@@ -324,6 +328,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
           <p v-if="short" role="alert" class="text-red">Kulang ang stock.</p>
           <p v-if="error" role="alert" class="text-red">{{ error }}</p>
           <button
+            data-tour="save"
             :disabled="saving || short"
             class="w-full rounded-xl bg-red py-3 font-semibold text-white transition active:scale-95 disabled:opacity-50"
           >
@@ -332,6 +337,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
           <button
             type="button"
             class="w-full text-sm text-slate-500 underline"
+            data-tour="more"
             :aria-expanded="more"
             @click="more = !more"
           >
