@@ -68,7 +68,7 @@ function reset() {
 
 <template>
   <div class="space-y-3">
-    <div class="relative">
+    <div class="relative" data-tour="search">
       <input
         v-model="search"
         type="text"
@@ -103,6 +103,7 @@ function reset() {
       </button>
       <button
         class="ml-auto rounded-full bg-red px-5 py-2 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+        data-tour="add"
         @click="$emit('open', {})"
       >
         Add product

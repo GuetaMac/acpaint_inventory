@@ -1,13 +1,17 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
+import { useRouter } from "vue-router";
 import { supabase } from "../lib/supabase";
 import { loadAll, loading, loadError } from "../lib/store";
+import { toast, showError, confirmAction } from "../lib/alerts";
+import { startTour } from "../lib/tour";
 import Overview from "../components/Overview.vue";
 import Products from "../components/Products.vue";
 import Report from "../components/Report.vue";
 import History from "../components/History.vue";
 import ProductModal from "../components/ProductModal.vue";
 
+const router = useRouter();
 const tabs = {
   home: ["Home", Overview],
   products: ["Product", Products],
@@ -16,8 +20,38 @@ const tabs = {
 };
 const tab = ref("home");
 const selected = ref(null); // {} = bagong product
-const signOut = () => supabase.auth.signOut();
-onMounted(loadAll);
+
+let tour;
+let alive = true;
+function tutorial() {
+  selected.value = null;
+  tour = startTour(tab);
+}
+
+async function signOut() {
+  if (!(await confirmAction("Mag-log out?"))) return;
+  const { error } = await supabase.auth.signOut();
+  if (error) return showError(error.message);
+  router.replace("/login");
+  toast("Naka-log out ka na");
+}
+
+onMounted(async () => {
+  await loadAll();
+  // kusang lalabas ang tutorial sa unang beses lang
+  if (!alive || loadError.value) return;
+  try {
+    if (localStorage.getItem("tour-done")) return;
+    localStorage.setItem("tour-done", "1");
+  } catch {
+    return;
+  }
+  tutorial();
+});
+onUnmounted(() => {
+  alive = false;
+  tour?.destroy();
+});
 </script>
 
 <template>
@@ -31,16 +65,26 @@ onMounted(loadAll);
       <button
         v-for="([label], key) in tabs"
         :key="key"
-        class="mb-1 rounded-xl px-4 py-3 text-left font-semibold"
+        :data-tour="'tab-' + key"
+        class="mb-1 rounded-xl px-4 py-3 text-left font-semibold transition active:scale-95"
         :class="
-          tab === key ? 'bg-red text-white' : 'text-slate-600 hover:bg-primer'
+          tab === key
+            ? 'bg-red text-white shadow-md'
+            : 'text-slate-600 hover:bg-primer'
         "
         @click="tab = key"
       >
         {{ label }}
       </button>
       <button
-        class="mt-auto px-4 py-2 text-left text-sm text-slate-500"
+        data-tour="help"
+        class="mt-auto rounded-xl px-4 py-2 text-left text-sm font-semibold text-red hover:bg-primer"
+        @click="tutorial"
+      >
+        Tutorial
+      </button>
+      <button
+        class="rounded-xl px-4 py-2 text-left text-sm text-slate-500 hover:bg-primer"
         @click="signOut"
       >
         Log out
@@ -51,9 +95,18 @@ onMounted(loadAll);
       class="mx-auto flex max-w-6xl items-center justify-between px-4 pt-5 md:px-8"
     >
       <h1 class="text-2xl font-extrabold">{{ tabs[tab][0] }}</h1>
-      <button class="text-sm font-semibold text-red md:hidden" @click="signOut">
-        Log out
-      </button>
+      <div class="flex gap-4 md:hidden">
+        <button
+          data-tour="help"
+          class="text-sm font-semibold text-slate-600"
+          @click="tutorial"
+        >
+          Tutorial
+        </button>
+        <button class="text-sm font-semibold text-red" @click="signOut">
+          Log out
+        </button>
+      </div>
     </header>
 
     <main class="mx-auto max-w-6xl p-4 md:px-8">
@@ -68,7 +121,8 @@ onMounted(loadAll);
       <button
         v-for="([label], key) in tabs"
         :key="key"
-        class="flex-1 border-t-4 py-4 font-semibold"
+        :data-tour="'tab-' + key"
+        class="flex-1 border-t-4 py-4 font-semibold transition"
         :class="
           tab === key
             ? 'border-red text-red'
