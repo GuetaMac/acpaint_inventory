@@ -1,7 +1,11 @@
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { supabase } from "./supabase";
 
-export const products = ref([]);
+// kasama ang mga na-delete, para sa history at report
+export const allProducts = ref([]);
+export const products = computed(() =>
+  allProducts.value.filter((p) => !p.archived),
+);
 export const moves = ref([]);
 export const loading = ref(true);
 export const loadError = ref("");
@@ -61,7 +65,7 @@ export async function loadAll() {
       fetchAll("products", "color_code"),
       fetchAll("stock_movements", "created_at"),
     ]);
-    products.value = p;
+    allProducts.value = p;
     moves.value = m;
     loadError.value = "";
   } catch (e) {

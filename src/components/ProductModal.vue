@@ -123,6 +123,24 @@ async function saveStock() {
   );
 }
 
+// itinatago lang, para manatili ang history at report
+async function removeProduct() {
+  const left = Number(props.product.stock) || 0;
+  const ok = await confirmAction(
+    "I-delete ang product?",
+    `${props.product.color_name} (${props.product.color_code}).` +
+      (left > 0 ? ` May ${left} pa itong natira.` : ""),
+  );
+  if (!ok) return;
+  run(
+    supabase
+      .from("products")
+      .update({ archived: true })
+      .eq("id", props.product.id),
+    "Na-delete ang product",
+  );
+}
+
 function saveDetails() {
   const row = Object.fromEntries(fields.map(([key]) => [key, form.value[key]]));
   const table = supabase.from("products");
@@ -215,6 +233,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
           <button
             v-for="(label, key) in { stock: 'Stock', details: 'Detalye' }"
             :key="key"
+            :data-tour="'view-' + key"
             type="button"
             class="flex-1 rounded-full py-1.5 font-semibold transition"
             :class="
@@ -397,6 +416,16 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
             class="w-full rounded-xl bg-red py-3 font-semibold text-white transition active:scale-95 disabled:opacity-60"
           >
             {{ saving ? "Sine-save…" : "Save product" }}
+          </button>
+          <button
+            v-if="!isNew"
+            data-tour="delete"
+            type="button"
+            :disabled="saving"
+            class="w-full rounded-xl border-2 border-red py-3 font-semibold text-red transition active:scale-95 disabled:opacity-60"
+            @click="removeProduct"
+          >
+            Delete product
           </button>
         </form>
       </div>

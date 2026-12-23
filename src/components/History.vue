@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from "vue";
 import { supabase } from "../lib/supabase";
-import { products, moves, loadAll, peso, swatch } from "../lib/store";
+import { allProducts, moves, loadAll, peso, swatch } from "../lib/store";
 import { toast, showError, confirmAction } from "../lib/alerts";
 
 const limit = ref(30);
@@ -17,7 +17,7 @@ const filters = {
 watch([search, filter], () => (limit.value = 30));
 
 const byId = computed(() =>
-  Object.fromEntries(products.value.map((p) => [p.id, p])),
+  Object.fromEntries(allProducts.value.map((p) => [p.id, p])),
 );
 const undone = computed(
   () =>

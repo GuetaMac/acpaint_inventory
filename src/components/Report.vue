@@ -1,6 +1,14 @@
 <script setup>
 import { ref, computed } from "vue";
-import { products, moves, salesBetween, sum, peso, swatch } from "../lib/store";
+import {
+  products,
+  allProducts,
+  moves,
+  salesBetween,
+  sum,
+  peso,
+  swatch,
+} from "../lib/store";
 import { toast, showError } from "../lib/alerts";
 
 defineEmits(["open"]);
@@ -46,7 +54,7 @@ const report = computed(() => {
     best,
     none: rows.filter((p) => p.sold <= 0),
     top: best[0]?.sold || 1,
-    left: sum(products.value, (p) => p.stock) - later,
+    left: sum(allProducts.value, (p) => p.stock) - later,
     label: `${start.toLocaleDateString("en-PH", { dateStyle: "medium" })} hanggang ${new Date(end - 1).toLocaleDateString("en-PH", { dateStyle: "medium" })}`,
   };
 });

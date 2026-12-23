@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { supabase } from "../lib/supabase";
 import { toast } from "../lib/alerts";
@@ -35,8 +35,6 @@ function pick(p) {
     localStorage.setItem("login-paint", p.name);
   } catch {}
 }
-
-const emailOk = computed(() => /^\S+@\S+\.\S+$/.test(email.value.trim()));
 
 // gumagalaw ang mga pintura kasunod ng mouse
 const mouse = ref({ x: 0, y: 0 });
@@ -131,9 +129,11 @@ async function signIn() {
     ></span>
 
     <div class="card" :class="{ shake }">
+      <div class="brand">
+        <img src="/logo.png" alt="AC Paint Center" />
+      </div>
       <header class="head">
-        <div class="logo" aria-hidden="true"></div>
-        <h1>Paint shop inventory</h1>
+        <h1>Inventory</h1>
         <p>Mag-log in para makapagsimula</p>
         <svg
           class="drip"
@@ -162,7 +162,6 @@ async function signIn() {
             autocomplete="username"
           />
           <label for="email">Email</label>
-          <span v-if="emailOk" class="check" aria-hidden="true">✓</span>
         </div>
 
         <div class="field">
@@ -183,18 +182,18 @@ async function signIn() {
             :aria-label="show ? 'Itago ang password' : 'Ipakita ang password'"
             @click="show = !show"
           >
-            {{ show ? "🙈" : "👁️" }}
+            {{ show ? "Itago" : "Ipakita" }}
           </button>
         </div>
 
-        <p v-if="capsOn" class="caps">⚠️ Naka-on ang Caps Lock</p>
+        <p v-if="capsOn" class="caps">Naka-on ang Caps Lock</p>
         <Transition name="fade">
           <p v-if="error" role="alert" class="error">{{ error }}</p>
         </Transition>
 
         <button class="submit" :class="{ done }" :disabled="loading || done">
           <span v-if="loading" class="spinner" aria-hidden="true"></span>
-          {{ done ? "✓ Pasok na!" : loading ? "Nagla-log in…" : "Log in" }}
+          {{ done ? "Pasok na!" : loading ? "Nagla-log in…" : "Log in" }}
         </button>
 
         <div class="paints">
@@ -286,9 +285,18 @@ async function signIn() {
 .card.shake {
   animation: shake 0.5s;
 }
+.brand {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem 1.5rem 1rem;
+}
+.brand img {
+  width: 75%;
+  height: auto;
+}
 .head {
   position: relative;
-  padding: 2rem 1.5rem 1.25rem;
+  padding: 1rem 1.5rem 0.5rem;
   text-align: center;
   color: #fff;
   background: var(--accent);
@@ -301,10 +309,6 @@ async function signIn() {
 .head p {
   font-size: 0.875rem;
   opacity: 0.85;
-}
-.logo {
-  font-size: 2.5rem;
-  animation: float 3s ease-in-out infinite;
 }
 .drip {
   position: absolute;
@@ -325,7 +329,7 @@ form {
 }
 .field input {
   width: 100%;
-  padding: 1.4rem 3rem 0.5rem 0.9rem;
+  padding: 1.4rem 5rem 0.5rem 0.9rem;
   border: 2px solid #e2e8f0;
   border-radius: 0.8rem;
   font-size: 1rem;
@@ -354,19 +358,16 @@ form {
   font-weight: 700;
   color: var(--accent);
 }
-.check,
 .eye {
   position: absolute;
   top: 50%;
   right: 0.9rem;
   transform: translateY(-50%);
 }
-.check {
-  color: #15803d;
-  font-weight: 800;
-}
 .eye {
-  font-size: 1.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
 }
 .caps {
   font-size: 0.8rem;
@@ -474,11 +475,6 @@ form {
   from {
     opacity: 0;
     transform: translateY(30px);
-  }
-}
-@keyframes float {
-  50% {
-    transform: translateY(-6px) rotate(-6deg);
   }
 }
 @keyframes spin {

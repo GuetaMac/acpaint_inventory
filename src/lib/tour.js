@@ -57,6 +57,13 @@ const recordSteps = [
     "more",
     "Nagkamali o may nagsauli",
     "Dito ang pagsauli at pagtama ng bilang.",
+    "view-stock",
+  ),
+  inModal(
+    "delete",
+    "Mag-delete ng product",
+    "Nasa Detalye tab ito. Magtatanong muna bago mag-delete, at mananatili ang history. Puwede ring i-edit dito ang presyo at iba pang detalye.",
+    "view-details",
   ),
 ];
 

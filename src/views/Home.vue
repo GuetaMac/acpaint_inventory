@@ -59,9 +59,7 @@ onUnmounted(() => {
     <aside
       class="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-red/10 bg-white p-4 md:flex"
     >
-      <p class="mb-6 flex items-center gap-3 font-extrabold">
-        <span class="h-10 w-10 rounded-xl bg-red"></span>Paint shop
-      </p>
+      <img src="/logo.png" alt="AC Paint Center" class="mx-auto mb-6 w-44" />
       <button
         v-for="([label], key) in tabs"
         :key="key"
@@ -94,7 +92,14 @@ onUnmounted(() => {
     <header
       class="mx-auto flex max-w-6xl items-center justify-between px-4 pt-5 md:px-8"
     >
-      <h1 class="text-2xl font-extrabold">{{ tabs[tab][0] }}</h1>
+      <div class="flex items-center gap-2">
+        <img
+          src="/apple-touch-icon.png"
+          alt="AC Paint Center"
+          class="h-10 w-10 rounded-lg md:hidden"
+        />
+        <h1 class="text-2xl font-extrabold">{{ tabs[tab][0] }}</h1>
+      </div>
       <div class="flex gap-4 md:hidden">
         <button
           data-tour="help"
