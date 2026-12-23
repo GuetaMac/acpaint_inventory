@@ -10,8 +10,8 @@ import ProductModal from "../components/ProductModal.vue";
 
 const tabs = {
   home: ["Home", Overview],
-  products: ["Produkto", Products],
-  history: ["Kasaysayan", History],
+  products: ["Product", Products],
+  history: ["History", History],
   report: ["Report", Report],
 };
 const tab = ref("home");
