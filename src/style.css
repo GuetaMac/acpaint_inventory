@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --color-navy: #1c1718;
+  --color-primer: #f8f5f5;
+  --color-red: #d0142c;
+  --color-wine: #8f0a1d;
+}
+
+body {
+  background: var(--color-primer);
+  color: var(--color-navy);
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--color-red);
+  outline-offset: 2px;
+}
+
+/* iisang itsura ng card sa buong app */
+.rounded-xl.bg-white,
+details.bg-white {
+  border: 1px solid #efe7e8;
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 24px -16px rgb(143 10 29 / 0.25);
+}
