@@ -9,10 +9,9 @@ const busy = ref(null); // id ng ina-undo
 const search = ref("");
 const filter = ref("all");
 const filters = {
-  all: ["Lahat", () => true],
+  all: ["Lahat", (m) => m.kind !== "count"], // ← ito ang pinalitan
   sale: ["Benta", (m) => m.kind === "sale"],
   in: ["Dumating", (m) => m.kind === "in"],
-  count: ["Itinama", (m) => m.kind === "count"],
 };
 watch([search, filter], () => (limit.value = 30));
 
